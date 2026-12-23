@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080c11">
+<title>Fantasy HQ — Canes Cup</title>
+<style>
+  :root{
+    --bg:#080c11; --card:#111823; --card2:#0d141d; --line:#1d2937;
+    --mut:#8aa0b4; --txt:#e8f0f7; --acc:#4ade80; --warn:#fbbf24; --bad:#f87171; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       padding-bottom:86px;font-size:15px;line-height:1.35}
+  header{position:sticky;top:0;z-index:10;padding:14px 16px 10px;
+         background:linear-gradient(180deg,#0b1220 0%,rgba(8,12,17,.92) 100%);backdrop-filter:blur(12px);
+         border-bottom:1px solid var(--line)}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hname{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .hsub{ font-size:12px;color:var(--mut);margin-top:2px}
+  .chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#16232f;border:1px solid #24374a;white-space:nowrap}
+  .chip.win{color:var(--acc)} .chip.lose{color:var(--bad)}
+  main{padding:14px 14px 8px;max-width:560px;margin:0 auto}
+  .card{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{background:#0f1722;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+  .tile .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+  .tile .v{font-size:20px;font-weight:800;margin-top:4px;letter-spacing:-.4px}
+  .tile .d{font-size:11px;color:var(--mut);margin-top:2px}
+  .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0 12px}
+  .score .n{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+  .score .lab{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .score .mid{font-size:12px;color:var(--mut);text-align:center}
+  .score .them{text-align:right}
+  .bar{height:8px;border-radius:99px;background:#1a2634;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#4ade80)}
+  .bar.them > i{background:linear-gradient(90deg,#f87171,#fb923c)}
+  .pill{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+  .pill.live{background:#3b1d1d;color:#fca5a5}
+  .pill.ok{background:#12301f;color:#86efac}
+  .pill.warn{background:#3a2c10;color:#fcd34d}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .who{display:flex;align-items:center;gap:10px;min-width:0}
+  .slot{font-size:10px;font-weight:800;padding:4px 7px;border-radius:7px;background:#14212e;border:1px solid #22384a;color:#9fb6c9;min-width:44px;text-align:center}
+  .slot.G{color:#fcd34d;border-color:#3b2f12;background:#2c220c}
+  .slot.D{color:#93c5fd;border-color:#1e3a5f;background:#0e1d2e}
+  .slot.IR{color:#fca5a5;border-color:#4c1d1d;background:#2b1111}
+  .pname{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pmeta{font-size:11px;color:var(--mut)}
+  .pts{font-weight:800;font-size:14px;white-space:nowrap}
+  .pts small{display:block;font-weight:600;font-size:10px;color:var(--mut)}
+  .mini{height:5px;border-radius:99px;background:#1a2634;overflow:hidden;width:78px}
+  .mini > i{display:block;height:100%;background:#38bdf8}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-top:6px}
+  .dot{width:9px;height:9px;border-radius:99px;display:inline-block;margin-right:5px;vertical-align:middle}
+  .goal{margin:12px 0}
+  .goal .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .goal .t b{font-weight:800}
+  .note{font-size:12px;color:var(--mut);margin-top:8px}
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);
+      background:rgba(11,17,24,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{background:none;border:0;color:var(--mut);font:inherit;font-size:11px;font-weight:600;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button .ico{font-size:17px;line-height:1}
+  nav button.on{color:var(--acc)}
+  .stand{display:grid;grid-template-columns:26px 1fr 58px 52px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .stand:last-child{border-bottom:none}
+  .stand.me{background:#10202b;border-radius:10px;padding-left:6px;padding-right:6px}
+  .stand .r{color:var(--mut);font-weight:700}
+  .stand .w{text-align:right;font-weight:700}
+  .stand .pf{text-align:right;color:var(--mut);font-size:12px}
+  .top{font-size:12px;color:var(--mut);margin:0 0 8px}
+  .empty{color:var(--mut);font-size:13px;padding:10px 0}
+  .sticky-note{font-size:11px;color:#5b7388;text-align:center;padding:6px 0 2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <div class="hname" id="hname">—</div>
+      <div class="hsub" id="hsub">—</div>
+    </div>
+    <div class="chip lose" id="hrec">—</div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav>
+  <button data-t="home" class="on"><span class="ico">🏠</span>Home</button>
+  <button data-t="roster"><span class="ico">👥</span>Roster</button>
+  <button data-t="trends"><span class="ico">📈</span>Trends</button>
+  <button data-t="league"><span class="ico">🏆</span>League</button>
+</nav>
+
+<script id="data" type="application/json">{"updated": "Dec 23, 4:52 PM ET", "league": "Canes Cup ssn", "team": "Scattered and Smoothered", "record": "2-10", "recordWin": false, "rank": 8, "teams": 8, "pf": 1196.3, "pa": 1516.6, "avg": 95.5, "pace4": 117.1, "waiver_rank": 2, "adds_left": 6, "season_adds": 9, "week": 13, "weeks_total": 23, "matchup": {"opp": "Wood Poppy Pondstars", "my": 50.3, "their": 37.3, "state": "live"}, "weekly": [{"w": 1, "opp": "IceHOGS", "my": 67.5, "their": 99.8, "res": "L", "rec": "0-1", "rank": 7, "avg": 97.3}, {"w": 2, "opp": "Marty Party", "my": 117.0, "their": 115.9, "res": "W", "rec": "1-1", "rank": 6, "avg": 115.5}, {"w": 3, "opp": "Go Isles", "my": 104.2, "their": 133.1, "res": "L", "rec": "1-2", "rank": 6, "avg": 111.1}, {"w": 4, "opp": "Banana Fartman", "my": 109.2, "their": 143.5, "res": "L", "rec": "1-3", "rank": 6, "avg": 115.5}, {"w": 5, "opp": "Cross-Checkers Inc", "my": 92.6, "their": 105.5, "res": "L", "rec": "1-4", "rank": 7, "avg": 117.9}, {"w": 6, "opp": "Wood Poppy Pondstars", "my": 85.6, "their": 174.6, "res": "L", "rec": "1-5", "rank": 8, "avg": 133.0}, {"w": 7, "opp": "Scary Good", "my": 75.2, "their": 125.7, "res": "L", "rec": "1-6", "rank": 8, "avg": 115.2}, {"w": 8, "opp": "IceHOGS", "my": 124.1, "their": 108.4, "res": "W", "rec": "2-6", "rank": 7, "avg": 106.6}, {"w": 9, "opp": "Marty Party", "my": 97.8, "their": 104.5, "res": "L", "rec": "2-7", "rank": 8, "avg": 104.6}, {"w": 10, "opp": "Go Isles", "my": 98.7, "their": 118.3, "res": "L", "rec": "2-8", "rank": 8, "avg": 121.4}, {"w": 11, "opp": "Banana Fartman", "my": 93.3, "their": 116.5, "res": "L", "rec": "2-9", "rank": 8, "avg": 121.1}, {"w": 12, "opp": "Cross-Checkers Inc", "my": 80.8, "their": 133.5, "res": "L", "rec": "2-10", "rank": 8, "avg": 122.7}, {"w": 13, "opp": "Wood Poppy Pondstars", "my": 50.3, "their": 37.3, "res": "W", "rec": "2-10", "rank": 8, "avg": 37.1}], "standings": [{"name": "Wood Poppy Pondstars", "w": 10, "l": 2, "pf": 1520.7, "me": false, "rank": 1}, {"name": "IceHOGS", "w": 8, "l": 4, "pf": 1530.2, "me": false, "rank": 2}, {"name": "Scary Good", "w": 7, "l": 5, "pf": 1526.1, "me": false, "rank": 3}, {"name": "Go Isles", "w": 6, "l": 6, "pf": 1435.0, "me": false, "rank": 4}, {"name": "Cross-Checkers Inc", "w": 6, "l": 6, "pf": 1428.0, "me": false, "rank": 5}, {"name": "Banana Fartman", "w": 5, "l": 7, "pf": 1359.5, "me": false, "rank": 6}, {"name": "Marty Party", "w": 4, "l": 8, "pf": 1357.3, "me": false, "rank": 7}, {"name": "Scattered and Smoothered", "w": 2, "l": 10, "pf": 1196.3, "me": true, "rank": 8}], "roster": [{"slot": "G", "name": "Jake Oettinger", "pos": "G", "avg": 3.33, "pts": 93.2, "status": ""}, {"slot": "F", "name": "Kyle Connor", "pos": "LW", "avg": 2.73, "pts": 106.3, "status": ""}, {"slot": "F", "name": "Filip Forsberg", "pos": "LW", "avg": 2.38, "pts": 88.1, "status": ""}, {"slot": "F", "name": "David Pastrnak", "pos": "RW", "avg": 2.3, "pts": 71.2, "status": ""}, {"slot": "F", "name": "Jake Guentzel", "pos": "LW", "avg": 2.24, "pts": 82.8, "status": ""}, {"slot": "D", "name": "Lane Hutson", "pos": "D", "avg": 2.23, "pts": 84.9, "status": ""}, {"slot": "D", "name": "Brandt Clarke", "pos": "D", "avg": 2.13, "pts": 74.6, "status": ""}, {"slot": "D", "name": "Sean Walker", "pos": "D", "avg": 1.99, "pts": 71.6, "status": ""}, {"slot": "F", "name": "Robert Thomas", "pos": "C", "avg": 1.98, "pts": 73.2, "status": ""}, {"slot": "F", "name": "Dylan Holloway", "pos": "LW", "avg": 1.96, "pts": 76.3, "status": ""}, {"slot": "F", "name": "Tomas Hertl", "pos": "C", "avg": 1.93, "pts": 73.2, "status": ""}, {"slot": "F", "name": "Jake Neighbours", "pos": "LW", "avg": 1.84, "pts": 71.6, "status": ""}, {"slot": "F", "name": "Charlie Coyle", "pos": "C", "avg": 1.82, "pts": 65.5, "status": ""}, {"slot": "D", "name": "Ian Moore", "pos": "D", "avg": 1.72, "pts": 32.6, "status": ""}, {"slot": "D", "name": "Jacob Trouba", "pos": "D", "avg": 1.71, "pts": 61.4, "status": ""}, {"slot": "BENCH", "name": "Travis Konecny", "pos": "RW", "avg": 1.68, "pts": 48.8, "status": ""}, {"slot": "UTIL", "name": "Vincent Trocheck", "pos": "C", "avg": 1.67, "pts": 65.2, "status": ""}, {"slot": "BENCH", "name": "William Nylander", "pos": "RW", "avg": 1.67, "pts": 65.0, "status": ""}, {"slot": "BENCH", "name": "Sam Rinzel", "pos": "D", "avg": 1.59, "pts": 55.5, "status": ""}, {"slot": "BENCH", "name": "Sidney Crosby", "pos": "C", "avg": 1.53, "pts": 56.6, "status": ""}, {"slot": "G", "name": "Scott Wedgewood", "pos": "G", "avg": 1.42, "pts": 17.0, "status": ""}, {"slot": "IR", "name": "Darcy Kuemper", "pos": "G", "avg": 1.04, "pts": 21.8, "status": "INJURY_RESERVE"}, {"slot": "BENCH", "name": "Sebastian Cossa", "pos": "G", "avg": -0.16, "pts": -2.4, "status": ""}], "fa": [{"name": "Connor Bedard", "pos": "C", "avg": 2.47}, {"name": "Jakob Chychrun", "pos": "D", "avg": 2.11}, {"name": "Mattias Samuelsson", "pos": "D", "avg": 1.93}, {"name": "Evgeni Malkin", "pos": "C", "avg": 1.9}, {"name": "Sam Bennett", "pos": "C", "avg": 1.75}, {"name": "Adam Fantilli", "pos": "C", "avg": 1.73}, {"name": "Justin Faulk", "pos": "D", "avg": 1.71}, {"name": "Rickard Rakell", "pos": "RW", "avg": 1.69}], "goals": [{"name": "Wins (need 9 of last 11)", "cur": "0", "target": "9", "pct": 0}, {"name": "Points per week", "cur": 95.5, "target": "120", "pct": 80}, {"name": "Adds used per week", "cur": "1/7", "target": "7/7", "pct": 14}, {"name": "Finish top 4", "cur": "8th", "target": "Top 4", "pct": 0}], "top": [{"slot": "F", "name": "Kyle Connor", "pos": "LW", "avg": 2.73, "pts": 106.3, "status": ""}, {"slot": "G", "name": "Jake Oettinger", "pos": "G", "avg": 3.33, "pts": 93.2, "status": ""}, {"slot": "F", "name": "Filip Forsberg", "pos": "LW", "avg": 2.38, "pts": 88.1, "status": ""}, {"slot": "D", "name": "Lane Hutson", "pos": "D", "avg": 2.23, "pts": 84.9, "status": ""}, {"slot": "F", "name": "Jake Guentzel", "pos": "LW", "avg": 2.24, "pts": 82.8, "status": ""}], "plan": [{"tag": "ADD", "text": "6 adds left before Sunday 8am waivers"}, {"tag": "CUT", "text": "Sebastian Cossa (G, \u22120.16/g) is a wasted bench slot"}, {"tag": "STREAM", "text": "Stream a goalie with a soft schedule \u2014 worth 8\u201314 pts a start"}]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (h)=>document.getElementById(h);
+const esc = (s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n1 = (x)=> (x===null||x===undefined||isNaN(x)) ? '—' : (Math.round(x*10)/10).toFixed(1);
+
+$('hname').textContent = D.team;
+$('hsub').textContent = D.league + ' · week ' + D.week + ' of ' + D.weeks_total;
+$('hrec').textContent = D.record;
+$('hrec').className = 'chip ' + (D.recordWin ? 'win' : 'lose');
+
+function tiles(list){ return '<div class="grid2">' + list.map(t=>`
+  <div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div>${t.d?`<div class="d">${esc(t.d)}</div>`:''}</div>`).join('') + '</div>'; }
+
+function home(){
+  const m = D.matchup;
+  const total = Math.max(m.my + m.their, 1);
+  const lead = m.my - m.their;
+  return `
+  <div class="card">
+    <h3>Week ${D.week} · vs ${esc(m.opp)}</h3>
+    <div class="score">
+      <div><div class="lab">You</div><div class="n">${n1(m.my)}</div></div>
+      <div class="mid"><span class="pill ${m.state==='live'?'live':'ok'}">${m.state==='live'?'LIVE':'FINAL'}</span></div>
+      <div class="them"><div class="lab">${esc(m.opp)}</div><div class="n">${n1(m.their)}</div></div>
+    </div>
+    <div class="bar"><i style="width:${(m.my/total*100).toFixed(1)}%"></i></div>
+    <div class="bar them" style="margin-top:4px"><i style="width:${(m.their/total*100).toFixed(1)}%"></i></div>
+    <div class="note">${lead>0?`Up ${n1(lead)}`:`Down ${n1(-lead)}`} · record ${esc(D.record)} · ${D.rank}${['st','nd','rd'][D.rank-1]||'th'} of ${D.teams}</div>
+  </div>
+
+  ${tiles([
+    {k:'Record', v:D.record, d:'8 GB of 4th'},
+    {k:'Points / wk', v:n1(D.avg), d:'4th-seed pace ' + n1(D.pace4)},
+    {k:'Points for', v:n1(D.pf), d:D.pa?('against '+n1(D.pa)):''},
+    {k:'Waiver', v:'#'+D.waiver_rank, d:D.adds_left+' adds left this week'}
+  ])}
+
+  <div class="card">
+    <h3>This week's plan</h3>
+    ${(D.plan||[]).map(p=>`<div class="row"><div class="who"><span class="slot">${esc(p.tag||'·')}</span><div class="pname" style="white-space:normal">${esc(p.text)}</div></div></div>`).join('') || '<div class="empty">No plan yet.</div>'}
+  </div>
+
+  <div class="card">
+    <h3>Top scorers</h3>
+    ${(D.top||[]).map(t=>`<div class="row"><div class="who"><div class="pname">${esc(t.name)}</div><div class="pmeta">${esc(t.pos)} · ${n1(t.avg)}/g</div></div><div class="pts">${n1(t.pts)}</div></div>`).join('')}
+  </div>`;
+}
+
+function roster(){
+  const rows = D.roster.map(p=>`
+    <div class="row">
+      <div class="who">
+        <span class="slot ${esc(p.slot)}">${esc(p.slot)}</span>
+        <div><div class="pname">${esc(p.name)} ${p.status?`<span class="pill warn">${esc(p.status)}</span>`:''}</div>
+        <div class="pmeta">${esc(p.pos)} · ${n1(p.avg)}/g</div></div>
+      </div>
+      <div style="text-align:right">
+        <div class="pts">${n1(p.pts)}<small>season</small></div>
+        <div class="mini"><i style="width:${Math.max(0,Math.min(100,p.avg/3.5*100)).toFixed(0)}%"></i></div>
+      </div>
+    </div>`).join('');
+  return `<div class="card"><h3>Roster · ${D.roster.length} players</h3>${rows}</div>`;
+}
+
+function chartLine(series, labels){
+  const W=320,H=150,pad=18;
+  const all=series.flatMap(s=>s.v);
+  const mx=Math.max(...all)*1.1, mn=Math.min(...all)*0.9;
+  const x=i=>pad+i*(W-pad*2)/Math.max(labels.length-1,1);
+  const y=v=>H-pad-(v-mn)/(mx-mn||1)*(H-pad*2);
+  let s='';
+  series.forEach(se=>{
+    s+=`<polyline fill="none" stroke="${se.c}" stroke-width="2" points="${se.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+    s+=se.v.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="${se.c}"/>`).join('');
+  });
+  // x labels every 2
+  labels.forEach((l,i)=>{ if(i%2===0) s+=`<text x="${x(i)}" y="${H-4}" font-size="9" fill="#5b7388" text-anchor="middle">${l}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+
+function trends(){
+  const w = D.weekly;
+  const labels = w.map(x=>'W'+x.w);
+  const mine = w.map(x=>x.my), avg = w.map(x=>x.avg);
+  const line = chartLine([{v:mine,c:'#4ade80'},{v:avg,c:'#60a5fa'}], labels);
+  // bars
+  const bw=14, gap=4, maxV=Math.max(...w.map(x=>x.my))*1.15;
+  const bars = w.map((x,i)=>`<rect x="${i*(bw+gap)}" y="${120-(x.my/maxV*100)}" width="${bw}" height="${x.my/maxV*100}" rx="3" fill="${x.res==='W'?'#4ade80':'#334155'}"/>`).join('');
+  const target = `<line x1="0" x2="${w.length*(bw+gap)}" y1="${120-(120/maxV*100)}" y2="${120-(120/maxV*100)}" stroke="#fbbf24" stroke-dasharray="4 4" stroke-width="1"/>`;
+  return `
+  <div class="card">
+    <h3>Score vs league average</h3>
+    ${line}
+    <div class="legend"><span><i class="dot" style="background:#4ade80"></i>Me</span><span><i class="dot" style="background:#60a5fa"></i>League avg</span></div>
+  </div>
+  <div class="card">
+    <h3>Weekly points</h3>
+    <svg viewBox="0 0 ${w.length*(bw+gap)} 130">${bars}${target}</svg>
+    <div class="legend"><span>Gold line = 120 goal</span><span>Green = win</span></div>
+  </div>
+  <div class="card">
+    <h3>Goals</h3>
+    ${(D.goals||[]).map(g=>`<div class="goal"><div class="t"><span>${esc(g.name)}</span><b>${esc(g.cur)} / ${esc(g.target)}</b></div>
+      <div class="bar"><i style="width:${g.pct}%"></i></div></div>`).join('')}
+  </div>
+  <div class="card">
+    <h3>Rank by week</h3>
+    ${chartLine([{v:w.map(x=>x.rank),c:'#fbbf24'}], labels)}
+    <div class="legend"><span>1 = best</span></div>
+  </div>`;
+}
+
+function league(){
+  return `<div class="card">
+    <h3>Standings</h3>
+    <div class="top" style="display:grid;grid-template-columns:26px 1fr 58px 52px"><span>#</span><span>Team</span><span style="text-align:right">W-L</span><span style="text-align:right">PF</span></div>
+    ${D.standings.map(s=>`<div class="stand ${s.me?'me':''}"><span class="r">${s.rank}</span><span>${esc(s.name)}</span><span class="w">${s.w}-${s.l}</span><span class="pf">${n1(s.pf)}</span></div>`).join('')}
+  </div>
+  <div class="card">
+    <h3>Free agents — top by average</h3>
+    ${(D.fa||[]).map(f=>`<div class="row"><div class="who"><div class="pname">${esc(f.name)}</div><div class="pmeta">${esc(f.pos)}</div></div><div class="pts">${n1(f.avg)}</div></div>`).join('')}
+  </div>
+  <div class="sticky-note">updated ${esc(D.updated)}</div>`;
+}
+
+const views = {home, roster, trends, league};
+function render(t){
+  $('view').innerHTML = views[t]();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>render(b.dataset.t));
+render('home');
+</script>
+</body>
+</html>
